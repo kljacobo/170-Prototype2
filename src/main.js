@@ -2,8 +2,8 @@
 
 let config = {
     type: Phaser.AUTO,
-    width: 800,
-    height: 800,
+    width: 700,
+    height: 650,
     render: {
         pixelArt: true
     },

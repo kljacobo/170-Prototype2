@@ -15,6 +15,8 @@ class Start extends Phaser.Scene{
             this.scale.height - 50,
             'player'
         );
+        this.player.setScale(0.3);
+
 
         // Prevent player from leaving the screen
         this.player.setCollideWorldBounds(true);
@@ -24,6 +26,15 @@ class Start extends Phaser.Scene{
 
         // Group for projectiles
         this.swatters = this.physics.add.group();
+
+        //detect collision between flies and swatters
+        this.physics.add.overlap(
+            this.flies,
+            this.swatters,
+            this.hitFly,
+            null,
+            this
+        );
 
         // Spacebar shooting control
         this.shootKey = this.input.keyboard.addKey(
@@ -76,7 +87,7 @@ class Start extends Phaser.Scene{
         let x = Phaser.Math.Between(0, this.scale.width);
         let fly = this.flies.create(x, -20, 'fly');
         fly.setVelocityY(150);
-        fly.setScale(0.2);
+        fly.setScale(0.025);
     }
 
     shoot() {
@@ -86,7 +97,11 @@ class Start extends Phaser.Scene{
         'swatter'
     );
 
-    swatter.setVelocityY(-400);
-    swatter.setScale(0.2);
+    swatter.setVelocityY( -400);
+    swatter.setScale(0.040);
+    }
+    hitFly(fly, swatter){
+        fly.destroy();
+        swatter.destroy();
     }
 }
