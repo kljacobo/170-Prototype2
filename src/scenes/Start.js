@@ -4,6 +4,7 @@ class Start extends Phaser.Scene{
         this.load.image('fly', 'assets/fly.png');
         this.load.image('player', 'assets/cooks.png');
         this.load.image('swatter', 'assets/swat.png');
+        this.load.image('burger', 'assets/burger.png');
     }
 
     create(){
@@ -16,6 +17,16 @@ class Start extends Phaser.Scene{
             'player'
         );
         this.player.setScale(0.3);
+
+        //create burgers at the bottom of the screen
+        this.burgers = this.physics.add.group();
+        for (let i = 0; i < 3; i++) {
+            let burger = this.burgers.create(100 + (i * 250), this.scale.height - 20, 'burger'
+        );
+        burger.setImmovable(true);
+        burger.body.allowGravity = false;
+        }
+
 
 
         // Prevent player from leaving the screen
@@ -35,6 +46,16 @@ class Start extends Phaser.Scene{
             null,
             this
         );
+
+        //detect collision between flies and burgers
+        this.physics.add.overlap(
+            this.flies,
+            this.burgers,
+            this.hitFly,
+            null,
+            this
+        );
+
 
         // Spacebar shooting control
         this.shootKey = this.input.keyboard.addKey(
@@ -103,5 +124,9 @@ class Start extends Phaser.Scene{
     hitFly(fly, swatter){
         fly.destroy();
         swatter.destroy();
+    }
+    flyHitBurger(fly, burger){
+        burger.destroy();
+        fly.destroy();
     }
 }
