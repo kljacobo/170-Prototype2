@@ -2,11 +2,34 @@ class Start extends Phaser.Scene{
 
     preload(){
         this.load.image('fly', 'assets/fly.png');
+        this.load.image('player', 'assets/cooks.png');
+        this.load.image('swatter', 'assets/swat.png');
     }
 
     create(){
         this.flies = this.physics.add.group();
         
+        // creating player at the bottom center of the screen
+        this.player = this.physics.add.sprite(
+            this.scale.width / 2,
+            this.scale.height - 50,
+            'player'
+        );
+
+        // Prevent player from leaving the screen
+        this.player.setCollideWorldBounds(true);
+
+        // Keyboard controls
+        this.cursors = this.input.keyboard.createCursorKeys();
+
+        // Group for projectiles
+        this.swatters = this.physics.add.group();
+
+        // Spacebar shooting control
+        this.shootKey = this.input.keyboard.addKey(
+            Phaser.Input.Keyboard.KeyCodes.SPACE
+        );
+
         //time between fly spawning
         this.time.addEvent({
             delay: 700,
@@ -14,15 +37,39 @@ class Start extends Phaser.Scene{
             callbackScope: this,
             loop: true
         });
+        
     }
 
     update(){
+        // Player movement
+        this.player.setVelocityX(0);
+
+        if (this.cursors.left.isDown) {
+            this.player.setVelocityX(-250);
+        }
+        else if (this.cursors.right.isDown) {
+            this.player.setVelocityX(250);
+        }
+
+        // Shoot when spacebar is pressed
+        if (Phaser.Input.Keyboard.JustDown(this.shootKey)) {
+            this.shoot();
+        }
+
         //removes fly after reaches end of the screen
         this.flies.children.each((fly) => {
             if (fly.y > this.scale.height + 20) {
                 fly.destroy();
             }
         });
+
+        // Remove swatters after they leave the screen
+        this.swatters.children.each((swatter) => {
+            if (swatter.y < -20) {
+                swatter.destroy();
+            }
+        });
+    
     }
 
     spawnFly() {
@@ -30,5 +77,16 @@ class Start extends Phaser.Scene{
         let fly = this.flies.create(x, -20, 'fly');
         fly.setVelocityY(150);
         fly.setScale(0.2);
+    }
+
+    shoot() {
+    let swatter = this.swatters.create(
+        this.player.x,
+        this.player.y - 20,
+        'swatter'
+    );
+
+    swatter.setVelocityY(-400);
+    swatter.setScale(0.2);
     }
 }
